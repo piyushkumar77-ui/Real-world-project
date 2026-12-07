@@ -1,0 +1,19 @@
+{
+  "name": "RuralConnect AI",
+  "short_name": "RuralConnect",
+  "description": "Weather, disaster alerts and offline information for rural communities.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07111f",
+  "theme_color": "#07111f",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/static/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

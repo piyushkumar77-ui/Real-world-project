@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#07111f">
+
+    <title>Offline | RuralConnect AI</title>
+
+    <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+
+            font-family: Arial, Helvetica, sans-serif;
+
+            color: #f1f5f9;
+            background:
+                radial-gradient(
+                    circle at top,
+                    rgba(56, 189, 248, 0.15),
+                    transparent 45%
+                ),
+                #07111f;
+        }
+
+        .offline-container {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+
+            background: #101f33;
+            border: 1px solid #243951;
+            border-radius: 20px;
+
+            padding: 40px 25px;
+
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .logo {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .brand-name {
+            color: #38bdf8;
+        }
+
+        .offline-icon {
+            font-size: 65px;
+            margin: 20px 0;
+        }
+
+        h2 {
+            font-size: 21px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #a9b9cc;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .status {
+            display: inline-block;
+            background: rgba(239, 68, 68, 0.12);
+            color: #f87171;
+
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 30px;
+
+            padding: 9px 17px;
+            font-size: 12px;
+            font-weight: bold;
+
+            margin-bottom: 25px;
+        }
+
+        .retry-button {
+            display: block;
+            width: 100%;
+
+            background: #0284c7;
+            color: white;
+
+            border: none;
+            border-radius: 10px;
+
+            padding: 14px;
+            font-size: 15px;
+            font-weight: bold;
+
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .retry-button:hover {
+            background: #38bdf8;
+            color: #07111f;
+        }
+
+        .retry-button:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        .help-text {
+            margin-top: 22px;
+            color: #71849c;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .footer {
+            margin-top: 28px;
+            padding-top: 18px;
+            border-top: 1px solid #243951;
+
+            color: #71849c;
+            font-size: 11px;
+        }
+
+        @media (max-width: 400px) {
+
+            .offline-container {
+                padding: 30px 18px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            h2 {
+                font-size: 19px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <main class="offline-container">
+
+        <img
+            src="/static/logo.svg"
+            alt="RuralConnect AI Logo"
+            class="logo"
+        >
+
+        <h1>
+            <span class="brand-name">RuralConnect</span> AI
+        </h1>
+
+        <div class="offline-icon">
+            📡
+        </div>
+
+        <div class="status" id="connectionStatus">
+            ● INTERNET NOT CONNECTED
+        </div>
+
+        <h2>You Are Currently Offline</h2>
+
+        <p class="description">
+            Your internet connection is unavailable.
+            RuralConnect AI cannot fetch new weather information
+            or live disaster alerts right now.
+        </p>
+
+        <button
+            class="retry-button"
+            id="retryButton"
+            type="button"
+        >
+            Check Connection Again
+        </button>
+
+        <p class="help-text">
+            Previously saved weather information may still be
+            available from the main dashboard when the app has
+            been opened before.
+
+            <br><br>
+
+            Please reconnect to the internet to receive the
+            latest weather updates and disaster information.
+        </p>
+
+        <div class="footer">
+            © 2026 RuralConnect AI
+            <br>
+            Connecting Communities. Building Safer Futures.
+        </div>
+
+    </main>
+
+
+    <script>
+
+        const status = document.getElementById("connectionStatus");
+
+        const retryButton = document.getElementById("retryButton");
+
+
+        function checkConnection() {
+
+            if (navigator.onLine) {
+
+                status.textContent = "● INTERNET CONNECTED";
+
+                status.style.color = "#4ade80";
+
+                status.style.background = "rgba(34,197,94,0.12)";
+
+                status.style.borderColor = "rgba(34,197,94,0.3)";
+
+                retryButton.textContent = "Open RuralConnect AI";
+
+                retryButton.disabled = false;
+
+            } else {
+
+                status.textContent = "● INTERNET NOT CONNECTED";
+
+                status.style.color = "#f87171";
+
+                status.style.background = "rgba(239,68,68,0.12)";
+
+                status.style.borderColor = "rgba(239,68,68,0.3)";
+
+                retryButton.textContent = "Check Connection Again";
+
+                retryButton.disabled = false;
+            }
+        }
+
+
+        retryButton.addEventListener("click", () => {
+
+            if (navigator.onLine) {
+
+                window.location.href = "/";
+
+            } else {
+
+                retryButton.disabled = true;
+
+                retryButton.textContent = "Checking...";
+
+                setTimeout(checkConnection, 1500);
+            }
+        });
+
+
+        window.addEventListener("online", checkConnection);
+
+        window.addEventListener("offline", checkConnection);
+
+
+        checkConnection();
+
+    </script>
+
+</body>
+
+</html>

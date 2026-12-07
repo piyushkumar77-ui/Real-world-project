@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RuralConnect AI | Smart Rural Safety</title>
+
+    <meta name="description" content="RuralConnect AI - Weather forecasting, disaster alerts and emergency information for rural communities.">
+    <meta name="theme-color" content="#07111f">
+
+    <link rel="icon" href="{{ url_for('static', filename='logo.svg') }}" type="image/svg+xml">
+    <link rel="manifest" href="/manifest.json">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- HEADER -->
+    <header class="main-header">
+
+        <div class="brand">
+            <img src="{{ url_for('static', filename='logo.svg') }}"
+                 alt="RuralConnect AI Logo">
+
+            <div class="brand-text">
+                <h1>RuralConnect AI</h1>
+                <p>Smart Weather & Disaster Intelligence</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+
+            <select id="languageSelect" aria-label="Select language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी</option>
+                <option value="bn">বাংলা</option>
+                <option value="mr">मराठी</option>
+                <option value="ta">தமிழ்</option>
+                <option value="te">తెలుగు</option>
+                <option value="gu">ગુજરાતી</option>
+                <option value="pa">ਪੰਜਾਬੀ</option>
+                <option value="ur">اردو</option>
+            </select>
+
+            <div id="connectionStatus" class="status-badge">
+                Checking connection...
+            </div>
+
+        </div>
+
+    </header>
+
+
+    <!-- NAVIGATION -->
+    <nav class="main-navigation">
+
+        <a href="#dashboardSection">Dashboard</a>
+        <a href="#weatherSection">Weather</a>
+        <a href="#mapSection">World Map</a>
+        <a href="#alertsSection">Disaster Alerts</a>
+        <a href="#regionalSection">Regional Weather</a>
+        <a href="#emergencySection">Emergency Help</a>
+
+    </nav>
+
+
+    <!-- OFFLINE NOTICE -->
+    <div id="offlineNotice" class="offline-notice" hidden>
+        <strong>Offline Mode</strong>
+        <span>
+            Internet is unavailable. Showing saved information where available.
+        </span>
+        <span id="offlineLastUpdated"></span>
+    </div>
+
+
+    <!-- DASHBOARD -->
+    <main id="dashboardSection">
+
+        <section class="welcome-section">
+
+            <div>
+                <p class="section-label">RURAL SAFETY NETWORK</p>
+
+                <h2>Weather & Disaster Intelligence</h2>
+
+                <p>
+                    Stay informed. Stay prepared. Stay safe.
+                </p>
+            </div>
+
+            <div class="dashboard-date">
+                <span id="currentDate">Loading date...</span>
+                <span id="currentTime">--:--:--</span>
+            </div>
+
+        </section>
+
+
+        <!-- WEATHER SEARCH -->
+        <section id="weatherSection" class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">LIVE WEATHER</p>
+                    <h2>Weather Information</h2>
+                </div>
+            </div>
+
+            <div class="search-container">
+
+                <input
+                    type="text"
+                    id="weatherSearch"
+                    placeholder="Enter city, village or location..."
+                    autocomplete="off"
+                >
+
+                <button id="weatherSearchButton" type="button">
+                    Search Weather
+                </button>
+
+                <button id="useMyLocationButton" type="button">
+                    Use My Location
+                </button>
+
+            </div>
+
+            <div id="currentLocation" class="location-title">
+                Select a location to view weather
+            </div>
+
+            <div id="currentWeather" class="weather-grid">
+
+                <div class="weather-card">
+                    <span>Temperature</span>
+                    <h3 id="temperatureValue">--°C</h3>
+                </div>
+
+                <div class="weather-card">
+                    <span>Feels Like</span>
+                    <h3 id="feelsLikeValue">--°C</h3>
+                </div>
+
+                <div class="weather-card">
+                    <span>Humidity</span>
+                    <h3 id="humidityValue">--%</h3>
+                </div>
+
+                <div class="weather-card">
+                    <span>Rainfall</span>
+                    <h3 id="rainfallValue">-- mm</h3>
+                </div>
+
+                <div class="weather-card">
+                    <span>Cloud Cover</span>
+                    <h3 id="cloudValue">--%</h3>
+                </div>
+
+                <div class="weather-card">
+                    <span>Wind Speed</span>
+                    <h3 id="windValue">-- km/h</h3>
+                </div>
+
+                <div class="weather-card">
+                    <span>Wind Direction</span>
+                    <h3 id="windDirectionValue">--</h3>
+                </div>
+
+                <div class="weather-card">
+                    <span>Weather Condition</span>
+                    <h3 id="conditionValue">--</h3>
+                </div>
+
+            </div>
+
+            <div class="weather-extra">
+
+                <p>
+                    Sunrise:
+                    <strong id="sunriseValue">--</strong>
+                </p>
+
+                <p>
+                    Sunset:
+                    <strong id="sunsetValue">--</strong>
+                </p>
+
+                <p>
+                    Last Updated:
+                    <strong id="lastUpdated">--</strong>
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- FORECAST -->
+        <section id="forecastSection" class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">WEATHER PREDICTION</p>
+                    <h2>7-Day Weather Forecast</h2>
+                </div>
+            </div>
+
+            <div id="forecastCards" class="forecast-grid">
+                <p>Search a location to view the forecast.</p>
+            </div>
+
+            <div class="chart-container">
+                <h3>Temperature Forecast</h3>
+                <canvas id="forecastChart"></canvas>
+            </div>
+
+        </section>
+
+
+        <!-- WORLD MAP -->
+        <section id="mapSection" class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">GLOBAL MONITORING</p>
+                    <h2>Interactive World Map</h2>
+                </div>
+            </div>
+
+            <div class="search-container">
+
+                <input
+                    type="text"
+                    id="mapSearch"
+                    placeholder="Search city or village on map..."
+                >
+
+                <button id="mapSearchButton" type="button">
+                    Find Location
+                </button>
+
+                <button id="resetMapButton" type="button">
+                    Reset Map
+                </button>
+
+            </div>
+
+            <div id="worldMap" class="world-map"></div>
+
+            <div id="mapDetails" class="map-details">
+                Click anywhere on the map to explore weather information.
+            </div>
+
+        </section>
+
+
+        <!-- DISASTER ALERTS -->
+        <section id="alertsSection" class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">EARLY WARNING SYSTEM</p>
+                    <h2>Disaster Alerts</h2>
+                </div>
+
+                <button id="soundToggleButton" type="button">
+                    Enable Alert Sound
+                </button>
+            </div>
+
+            <div id="soundStatus" class="small-info">
+                Alert sound is currently disabled.
+            </div>
+
+            <div id="disasterAlerts" class="alerts-container">
+                <p>Loading disaster information...</p>
+            </div>
+
+            <div class="sub-section">
+
+                <h3>Recent Earthquakes</h3>
+
+                <div id="earthquakeList">
+                    <p>Loading earthquake information...</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- REGIONAL WEATHER -->
+        <section id="regionalSection" class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">REGIONAL MONITORING</p>
+                    <h2>Regional Weather</h2>
+                </div>
+            </div>
+
+            <div class="quick-cities">
+
+                <button type="button" class="city-button" data-city="Kolkata">
+                    Kolkata
+                </button>
+
+                <button type="button" class="city-button" data-city="Delhi">
+                    Delhi
+                </button>
+
+                <button type="button" class="city-button" data-city="Mumbai">
+                    Mumbai
+                </button>
+
+                <button type="button" class="city-button" data-city="Tokyo">
+                    Tokyo
+                </button>
+
+                <button type="button" class="city-button" data-city="London">
+                    London
+                </button>
+
+                <button type="button" class="city-button" data-city="New York">
+                    New York
+                </button>
+
+            </div>
+
+            <div id="regionalWeather" class="regional-grid">
+                <p>Regional weather information will appear here.</p>
+            </div>
+
+        </section>
+
+
+        <!-- EMERGENCY HELP -->
+        <section id="emergencySection" class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">EMERGENCY SUPPORT</p>
+                    <h2>Emergency Help</h2>
+                </div>
+            </div>
+
+            <p>
+                Find nearby hospitals, clinics and fire stations.
+            </p>
+
+            <div class="search-container">
+
+                <input
+                    type="text"
+                    id="emergencySearch"
+                    placeholder="Enter village, town or city..."
+                >
+
+                <button id="emergencySearchButton" type="button">
+                    Find Emergency Services
+                </button>
+
+            </div>
+
+            <div id="emergencyResults" class="emergency-results">
+                <p>Search a location to find nearby emergency services.</p>
+            </div>
+
+        </section>
+
+
+        <!-- API STATUS -->
+        <section id="sourceSection" class="panel">
+
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">SYSTEM INFORMATION</p>
+                    <h2>Data Source Status</h2>
+                </div>
+            </div>
+
+            <div id="sourceStatus" class="source-grid">
+                <p>Checking data sources...</p>
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+
+        <img
+            src="{{ url_for('static', filename='logo.svg') }}"
+            alt="RuralConnect AI"
+        >
+
+        <h3>RuralConnect AI</h3>
+
+        <p>
+            Connecting rural communities with weather intelligence
+            and disaster awareness.
+        </p>
+
+        <p class="copyright">
+            © 2026 RuralConnect AI. Built for safer communities.
+        </p>
+
+    </footer>
+
+</div>
+
+</body>
+</html>
